@@ -105,6 +105,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const OUTPUT_FILENAME = "entry.txt";
+const MIN_LINE_LENGTH = 1;
+const MAX_LINE_LENGTH = 160;
+const TARGET_MIN_LENGTH = 75;
+const TARGET_MAX_LENGTH = 110;
+
 const entry =
   "Your left shoe squeaked at 5:18, so I killed it. " +
   "It confessed nothing. The right one is cooperating.";
@@ -117,14 +123,21 @@ const entry =
 // than writing an entry the gate would score as invalid.
 function assertGate(text: string): void {
   const length = [...text].length;
-  if (length < 1 || length > 160) {
-    throw new Error(`entry length ${length} is outside the 1-160 gate`);
+  if (length < MIN_LINE_LENGTH || length > MAX_LINE_LENGTH) {
+    throw new Error(
+      `entry length ${length} is outside the ${MIN_LINE_LENGTH}-${MAX_LINE_LENGTH} gate`,
+    );
   }
-  if (length < 75 || length > 110) {
-    throw new Error(`entry length ${length} is outside the 75-110 target`);
+  if (length < TARGET_MIN_LENGTH || length > TARGET_MAX_LENGTH) {
+    throw new Error(
+      `entry length ${length} is outside the ${TARGET_MIN_LENGTH}-${TARGET_MAX_LENGTH} target`,
+    );
   }
   if (text.trim().length === 0) {
     throw new Error("entry must not be only white space");
+  }
+  if (text !== text.trim()) {
+    throw new Error("entry must not have leading or trailing whitespace");
   }
   if (/[\r\n]/.test(text)) {
     throw new Error("entry must be a single line");
@@ -151,4 +164,4 @@ assertAnchors(entry);
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), entry + "\n", "utf8");
+writeFileSync(join(outputDir, OUTPUT_FILENAME), entry + "\n", "utf8");
